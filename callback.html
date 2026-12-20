@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Obsidian sign-in</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #1b1b1f; color: #f2f2f4; }
+  main { max-width: 28rem; padding: 2rem 1.5rem; text-align: center; }
+  p { color: #a0a0a8; line-height: 1.5; }
+  a.btn { display: inline-block; margin-top: 1rem; padding: .8rem 1.4rem; border-radius: .6rem;
+          background: #7c3aed; color: #fff; text-decoration: none; font-weight: 600; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Returning to Obsidian</h1>
+  <p id="msg">If Obsidian does not open by itself, tap the button below.</p>
+  <a id="open" class="btn" href="#">Open Obsidian</a>
+  <p><small>This page only passes Google's one-time sign-in code to the Air Sync plugin on your device. It stores and sends nothing anywhere else.</small></p>
+</main>
+<script>
+(function () {
+  var query = window.location.search.replace(/^\?/, "");
+  var params = new URLSearchParams(query);
+  var title = document.getElementById("title");
+  var msg = document.getElementById("msg");
+  var btn = document.getElementById("open");
+
+  if (!params.get("code") && !params.get("error")) {
+    title.textContent = "Nothing to do here";
+    msg.textContent = "Start the sign-in from the Air Sync settings in Obsidian.";
+    btn.className = "hidden";
+    return;
+  }
+
+  var target = "obsidian://air-sync-auth?" + query;
+  btn.setAttribute("href", target);
+
+  if (params.get("error")) {
+    title.textContent = "Sign-in was cancelled";
+    msg.textContent = "Google returned: " + params.get("error") + ". Return to Obsidian and try again.";
+  }
+
+  // Remove the code from the address bar and browser history.
+  try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+  setTimeout(function () { window.location.href = target; }, 300);
+})();
+</script>
+</body>
+</html>
